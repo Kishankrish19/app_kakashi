@@ -17,5 +17,9 @@
   "caution_distance_m": 8.0,
   "alert_cooldown_s": 5,
   "auto_record_duration_s": 10,
-  "use_gpu": "auto"
+  "fps_target": 20,
+  "enable_gpu": true,
+  "enable_voice_alerts": true,
+  "enable_auto_record": true,
+  "night_mode_threshold": 80
 }
