@@ -1,0 +1,21 @@
+{
+  "model": "yolov8n.pt",
+  "input_size": 640,
+  "conf_threshold": 0.4,
+  "nms_iou": 0.45,
+  "tracker": "bytetrack",
+  "focal_length_px": 1200,
+  "class_heights_m": {
+    "person": 1.7,
+    "car": 1.5,
+    "truck": 3.0,
+    "bus": 3.0,
+    "motorcycle": 1.2,
+    "bicycle": 1.5
+  },
+  "critical_distance_m": 5.0,
+  "caution_distance_m": 8.0,
+  "alert_cooldown_s": 5,
+  "auto_record_duration_s": 10,
+  "use_gpu": "auto"
+}
