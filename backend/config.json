@@ -1,10 +1,10 @@
 {
-  "model": "yolov8n.pt",
+  "model": "yolov8s.pt",
   "input_size": 640,
   "conf_threshold": 0.4,
   "nms_iou": 0.45,
   "tracker": "bytetrack",
-  "focal_length_px": 1200,
+  "focal_length_px": 1000,
   "class_heights_m": {
     "person": 1.7,
     "car": 1.5,
@@ -13,9 +13,9 @@
     "motorcycle": 1.2,
     "bicycle": 1.5
   },
-  "critical_distance_m": 5.0,
-  "caution_distance_m": 8.0,
-  "alert_cooldown_s": 5,
+  "critical_distance_m": 4.0,
+  "caution_distance_m": 7.0,
+  "alert_cooldown_s": 3,
   "auto_record_duration_s": 10,
   "fps_target": 20,
   "enable_gpu": true,
