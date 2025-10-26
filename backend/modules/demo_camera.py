@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 class DemoCamera:
     """
-    Demo camera that generates synthetic frames for testing
+    Demo camera that uses a test image for realistic YOLOv8 detection
     when no physical camera is available
     """
     def __init__(self):
@@ -16,13 +16,45 @@ class DemoCamera:
         self.width = 640
         self.height = 480
         
-        logger.info("Demo camera initialized (synthetic frames)")
+        # Try to load test image
+        test_image_path = Path(__file__).parent.parent / 'demo_assets' / 'test_image.jpg'
+        if test_image_path.exists():
+            self.base_frame = cv2.imread(str(test_image_path))
+            if self.base_frame is not None:
+                self.base_frame = cv2.resize(self.base_frame, (self.width, self.height))
+                logger.info(f"Demo camera initialized with test image: {test_image_path}")
+            else:
+                self.base_frame = None
+                logger.warning("Failed to load test image, using synthetic frames")
+        else:
+            self.base_frame = None
+            logger.warning(f"Test image not found at {test_image_path}, using synthetic frames")
     
     def generate_demo_frame(self):
         """
-        Generate a demo frame with moving objects
+        Generate a demo frame - either from test image or synthetic
         """
-        # Create a road scene
+        if self.base_frame is not None:
+            # Use real test image with slight variations
+            frame = self.base_frame.copy()
+            
+            # Add moving text to show animation
+            offset_x = int((self.frame_count * 2) % 100)
+            cv2.putText(frame, "DEMO MODE", (10 + offset_x, 30), 
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
+            
+            # Add frame counter
+            cv2.putText(frame, f"Frame: {self.frame_count}", (10, self.height - 10), 
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+        else:
+            # Fallback to synthetic scene
+            frame = self._generate_synthetic_frame()
+        
+        self.frame_count += 1
+        return frame
+    
+    def _generate_synthetic_frame(self):
+        \"\"\"Generate synthetic frame as fallback\"\"\"
         frame = np.zeros((self.height, self.width, 3), dtype=np.uint8)
         
         # Sky gradient
@@ -40,40 +72,21 @@ class DemoCamera:
         
         # Add moving "cars" (rectangles)
         car_positions = [
-            (150 + (self.frame_count * 2) % 300, 280, 80, 50, (200, 50, 50)),  # Red car
-            (400 - (self.frame_count * 3) % 400, 320, 70, 45, (50, 50, 200)),  # Blue car
-            (250 + (self.frame_count) % 200, 350, 60, 40, (50, 200, 50))       # Green car
+            (150 + (self.frame_count * 2) % 300, 280, 80, 50, (200, 50, 50)),
+            (400 - (self.frame_count * 3) % 400, 320, 70, 45, (50, 50, 200)),
+            (250 + (self.frame_count) % 200, 350, 60, 40, (50, 200, 50))
         ]
         
         for x, y, w, h, color in car_positions:
-            # Car body
             cv2.rectangle(frame, (x, y), (x + w, y + h), color, -1)
             cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 255, 255), 2)
-            
-            # Windows
             cv2.rectangle(frame, (x + 10, y + 5), (x + 30, y + 20), (100, 150, 200), -1)
             cv2.rectangle(frame, (x + w - 30, y + 5), (x + w - 10, y + 20), (100, 150, 200), -1)
-        
-        # Add a "person"
-        person_x = 320 + int(np.sin(self.frame_count * 0.05) * 100)
-        person_y = 250
-        
-        # Head
-        cv2.circle(frame, (person_x, person_y), 15, (220, 180, 150), -1)
-        # Body
-        cv2.rectangle(frame, (person_x - 12, person_y + 15), (person_x + 12, person_y + 50), (100, 100, 200), -1)
-        # Arms
-        cv2.line(frame, (person_x - 12, person_y + 25), (person_x - 25, person_y + 40), (220, 180, 150), 3)
-        cv2.line(frame, (person_x + 12, person_y + 25), (person_x + 25, person_y + 40), (220, 180, 150), 3)
-        # Legs
-        cv2.line(frame, (person_x - 5, person_y + 50), (person_x - 10, person_y + 80), (50, 50, 100), 4)
-        cv2.line(frame, (person_x + 5, person_y + 50), (person_x + 10, person_y + 80), (50, 50, 100), 4)
         
         # Add text
         cv2.putText(frame, "DEMO MODE - Synthetic Scene", (10, 30), 
                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 0), 2)
         
-        self.frame_count += 1
         return frame
     
     def isOpened(self):
