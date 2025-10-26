@@ -4,6 +4,7 @@ import logging
 import threading
 import time
 from queue import Queue
+from modules.demo_camera import DemoCamera
 
 logger = logging.getLogger(__name__)
 
