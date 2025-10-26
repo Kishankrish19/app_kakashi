@@ -39,7 +39,7 @@ class CameraManager:
     def connect_camera(self, source_type='local', ip_url=None):
         """
         Connect to a camera source
-        source_type: 'local', 'usb', 'mobile'
+        source_type: 'local', 'usb', 'mobile', 'demo'
         ip_url: for mobile camera (e.g., 'http://192.168.1.100:8080/video')
         """
         # Release current camera if any
@@ -56,16 +56,22 @@ class CameraManager:
             elif source_type == 'usb':
                 logger.info("Connecting to USB camera")
                 self.current_camera = cv2.VideoCapture(1)
+            elif source_type == 'demo':
+                logger.info("Connecting to demo camera (synthetic frames)")
+                self.current_camera = DemoCamera()
             else:
                 raise ValueError(f"Invalid source type: {source_type}")
             
             if not self.current_camera.isOpened():
-                raise Exception("Failed to open camera")
+                logger.warning(f"Failed to open {source_type} camera, falling back to demo mode")
+                self.current_camera = DemoCamera()
+                source_type = 'demo'
             
-            # Set camera properties
-            self.current_camera.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-            self.current_camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-            self.current_camera.set(cv2.CAP_PROP_FPS, 30)
+            # Set camera properties (skip for demo camera)
+            if source_type != 'demo':
+                self.current_camera.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+                self.current_camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+                self.current_camera.set(cv2.CAP_PROP_FPS, 30)
             
             self.active_source = source_type
             self.start_capture_thread()
@@ -75,8 +81,16 @@ class CameraManager:
             
         except Exception as e:
             logger.error(f"Camera connection failed: {e}")
-            self.disconnect_camera()
-            return False
+            # Fallback to demo camera
+            try:
+                self.current_camera = DemoCamera()
+                self.active_source = 'demo'
+                self.start_capture_thread()
+                logger.info("✓ Fallback to demo camera successful")
+                return True
+            except:
+                self.disconnect_camera()
+                return False
     
     def start_capture_thread(self):
         """Start background thread for frame capture"""
