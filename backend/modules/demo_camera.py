@@ -54,7 +54,7 @@ class DemoCamera:
         return frame
     
     def _generate_synthetic_frame(self):
-        \"\"\"Generate synthetic frame as fallback\"\"\"
+        """Generate synthetic frame as fallback"""
         frame = np.zeros((self.height, self.width, 3), dtype=np.uint8)
         
         # Sky gradient
